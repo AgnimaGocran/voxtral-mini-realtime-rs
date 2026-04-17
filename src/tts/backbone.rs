@@ -25,6 +25,7 @@ use safetensors::SafeTensors;
 use crate::models::layers::{Attention, DecoderLayer, LayerCaches, RmsNorm, RoPE, RoPEConfig};
 use crate::models::weights::{linear_from_weights, load_tensor};
 
+use super::acoustic_noise;
 use super::config::TtsBackboneConfig;
 use super::embeddings::AudioCodebookEmbeddings;
 use super::flow_matching::FmTransformer;
@@ -294,11 +295,7 @@ impl<B: Backend> TtsBackbone<B> {
             }
 
             // Acoustic tokens: Euler ODE from noise → FSQ quantize
-            let noise: Tensor<B, 2> = Tensor::random(
-                [1, acoustic_dim],
-                burn::tensor::Distribution::Normal(0.0, 1.0),
-                device,
-            );
+            let noise = acoustic_noise::tensor(acoustic_dim, device);
             let acoustic_raw = fm.euler_ode_solve(h.clone(), noise.clone()); // [1, 36]
 
             if tracing::enabled!(tracing::Level::TRACE) {

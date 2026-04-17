@@ -7,6 +7,7 @@ pub mod backbone;
 pub mod config;
 pub mod voice;
 
+pub mod acoustic_noise;
 pub mod embeddings;
 pub mod flow_matching;
 pub mod sequence;

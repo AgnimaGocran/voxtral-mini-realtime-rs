@@ -12,6 +12,7 @@ use burn::tensor::{Int, Tensor, TensorData};
 
 use crate::models::layers::{KVCache, LayerCaches, RmsNorm, RoPE};
 use crate::models::time_embedding::TimeEmbedding;
+use crate::tts::acoustic_noise;
 use crate::tts::config::{FmTransformerConfig, TtsBackboneConfig};
 
 use super::linear::Q4Linear;
@@ -309,11 +310,7 @@ impl Q4TtsBackbone {
             let semantic_logits = fm.semantic_logits(h.clone());
             let semantic_idx_f32 = semantic_logits.argmax(1).float(); // [1, 1] as f32
 
-            let noise: Tensor<Wgpu, 2> = Tensor::random(
-                [1, acoustic_dim],
-                burn::tensor::Distribution::Normal(0.0, 1.0),
-                &self.device,
-            );
+            let noise = acoustic_noise::tensor(acoustic_dim, &self.device);
             let acoustic_raw = fm.euler_ode_solve(h.clone(), noise);
             let acoustic_indices = Fsq::quantize(acoustic_raw); // [1, 36]
 
